@@ -22,7 +22,7 @@ export const BOOKING_FORMS: readonly BookingForm[] = [
   { id: 'reserve', label: '予約システムの予約', toBookings: reserveToBookings },
   // このアプリの予定の CSV（テンプレート・書き出しと同じ列。ADR-0090）
   { id: 'visit', label: 'このアプリの予定', toBookings: visitCsvToBookings },
-  // 訪問看護の記録のソフトの書き出し（アルカ様の試用。訪問日・利用者名・訪問開始時刻・訪問終了時刻）
+  // 訪問看護の記録のソフトの書き出し（キュアオール様の試用。訪問日・利用者名・訪問開始時刻・訪問終了時刻）
   { id: 'nursing', label: '訪問看護の記録', toBookings: nursingRecordToBookings },
 ];
 
