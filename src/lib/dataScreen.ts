@@ -77,9 +77,16 @@ export const rosterFileName = (
 const rosterSourceText = (s: RosterSource, form: string | null): string =>
   `${form ? `${form}の形の ` : ''}${s.format === 'xlsx' ? 'Excel' : 'CSV'} ファイルを読みました。`;
 
+/** 読まなかった列の文に名前を出す列の数（記録のソフトの CSV は200列を超える。残りは「ほか N列」） */
+const SKIPPED_SHOWN = 10;
+
 /** ほかのソフトの形で読まなかった列の文（確認の本文に出す。ADR-0073・ADR-0075） */
-export const otherFormSkippedText = (l: OtherFormRead): string =>
-  l.skippedColumns.length === 0 ? '読まなかった列：なし' : `読まなかった列：${l.skippedColumns.join('・')}`;
+export function otherFormSkippedText(l: OtherFormRead): string {
+  const cols = l.skippedColumns;
+  if (cols.length === 0) return '読まなかった列：なし';
+  const rest = cols.length - SKIPPED_SHOWN;
+  return `読まなかった列：${cols.slice(0, SKIPPED_SHOWN).join('・')}${rest > 0 ? ` ほか ${rest}列` : ''}`;
+}
 
 /** その一覧（〈利用者さん〉か〈スタッフ〉）が0人か（名簿の書き出しはテンプレートになり、読み込みの確認は戻す話を省く） */
 export const rosterIsEmpty = (d: Pick<DemoData, 'staff' | 'clients'>, kind: RosterKind): boolean =>
