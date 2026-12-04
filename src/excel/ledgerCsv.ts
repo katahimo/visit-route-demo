@@ -12,6 +12,7 @@ import {
   skippedColumns,
 } from './csvColumns';
 import { CLIENT_COLS, CLIENT_KANA_COL, CLIENT_POSTAL_COL, CLIENT_STAGE_COLS } from './layout';
+import { isNursingRecordHeader } from './nursingRecordBookings';
 
 /** 顧客台帳の列名（読む列） */
 const LEDGER = {
@@ -58,10 +59,15 @@ const LEDGER_NAME_OF: Record<string, string> = {
 /** 読み込みのエラー文の『列名』を台帳の列名に直す（顧客台帳の形で読んだときだけ使う） */
 export const ledgerErrorMessage = columnMessage(LEDGER_NAME_OF);
 
-/** 1行目の列名が顧客台帳の形か */
+/** 1行目の列名が顧客台帳の形か（訪問看護の記録も利用者名・利用者カナを持つので除く。予約の CSV の欄へ案内する） */
 export function isLedgerHeader(header: readonly string[]): boolean {
   const keys = new Set(header.map(key));
-  return keys.has(LEDGER.name) && !keys.has(CLIENT_COLS.name) && SIGNS.some((s) => keys.has(s));
+  return (
+    keys.has(LEDGER.name) &&
+    !keys.has(CLIENT_COLS.name) &&
+    SIGNS.some((s) => keys.has(s)) &&
+    !isNursingRecordHeader(header)
+  );
 }
 
 /** 電話の行（利用者電話番号・携帯。空なら無し）。例：「電話 03-1234-5678　携帯 090-1234-5678」 */
