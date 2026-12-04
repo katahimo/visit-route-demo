@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { BookingImportResult, ImportError } from '../contracts/data';
 import { legacyEncoder } from '../lib/csv.testkit';
 import { readBookingForm } from './bookingForms';
+import { rosterWrongPlace } from './csvPlace';
 import { base } from './excel.testkit';
 import { importBookings } from './importBookings';
 import { nursingRecordToBookings } from './nursingRecordBookings';
@@ -74,6 +75,20 @@ describe('訪問看護の記録の形', () => {
     expect(readBookingForm([HEAD, rec('2026/10/1', '利用者Ａ', '10:00', '10:40')])?.form.id).toBe('nursing');
     expect(nursingRecordToBookings([['予約番号', '予約日', '予約時', '氏名']])).toBeNull();
   });
+
+  it('名簿の欄に選んだら顧客台帳として読まず、予約の CSV の欄へ案内する（利用者名・利用者カナがあっても）', () => {
+    const t = [HEAD, rec('2026/10/1', '利用者Ａ', '10:00', '10:40')];
+    const terms = { staff: 'スタッフ', client: '利用者さん' };
+    for (const kind of ['client', 'staff'] as const)
+      expect(rosterWrongPlace(t, kind, terms)).toBe(
+        'このファイルは「訪問看護の記録」の CSV（予約）です。「予約の CSV」の欄（登録の案内の③・設定 › データ）で読み込んでください',
+      );
+  });
+
+  it('開始と終了が同じ行は、同じだと伝える', () => {
+    const t = nursingRecordToBookings([HEAD, rec('2026/10/1', '利用者Ａ', '10:00', '10:00')])!;
+    expect(t.badRows).toEqual(['2行目：訪問終了時刻が訪問開始時刻と同じです']);
+  });
 });
 
 describe('訪問看護の記録の読み込み', () => {
@@ -103,5 +118,25 @@ describe('訪問看護の記録の読み込み', () => {
     const again = ok(importBookings(buf, r.data));
     expect(again.added).toBe(0);
     expect(again.unchanged).toBe(1);
+  });
+
+  it('同じ日・開始・利用者さんの行が2つあれば、2行目は入れず、ファイルに無い訪問も消さない', () => {
+    const d = base();
+    const [a] = d.clients;
+    const data = { ...d, clients: d.clients.map((c) => (c.id === a!.id ? { ...c, displayName: '利用者Ａ' } : c)) };
+    const toBuf = (rows: string[][]) => {
+      const b = new TextEncoder().encode([HEAD, ...rows].map((r) => r.join(',')).join('\n'));
+      return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
+    };
+    const first = ok(importBookings(toBuf([rec('2026/10/14', '利用者Ａ', '13:00', '14:00')]), data));
+    const r = ok(
+      importBookings(
+        toBuf([rec('2026/10/14', '利用者Ａ', '10:00', '10:40'), rec('2026/10/14', '利用者Ａ', '10:00', '10:40')]),
+        first.data,
+      ),
+    );
+    expect(r.badRows).toEqual(['3行目：日付・開始・訪問先が 2行目と同じです']);
+    expect(r.keptMissing).toBe(true);
+    expect(r.removed).toBe(0);
   });
 });

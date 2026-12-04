@@ -30,7 +30,8 @@ function readRow(v: (h: string) => string, row: number): Booking | string {
   const end = parseTimeText(v(COL.end));
   if (!end) return `${COL.end}「${v(COL.end)}」が時刻として読めません`;
   const minutes = hhmmToMinutes(end) - hhmmToMinutes(start);
-  if (minutes <= 0) return `${COL.end}が${COL.start}より前です（日をまたぐ訪問は入れられません）`;
+  if (minutes === 0) return `${COL.end}が${COL.start}と同じです`;
+  if (minutes < 0) return `${COL.end}が${COL.start}より前です（日をまたぐ訪問は入れられません）`;
   if (minutes < MINUTES.min || minutes > MINUTES.max)
     return `訪問の時間 ${minutes}分は ${MINUTES.min}〜${MINUTES.max}分にしてください`;
   const clientName = v(COL.name);
