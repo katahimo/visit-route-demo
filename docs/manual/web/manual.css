@@ -438,3 +438,8 @@ p.back a {
     display: none;
   }
 }
+
+/* 節の番号（7-5 など）は途中で折り返さない */
+a[href^="#s"] {
+  white-space: nowrap;
+}
