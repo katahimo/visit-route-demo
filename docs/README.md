@@ -17,8 +17,8 @@
 | なぜその案にしたか | [adr/](adr/)（下の一覧） |
 | まだ決まっていないこと | [design.md](design.md) §8・[prd.md](prd.md) §8 |
 | e2e の走らせ方・書き方 | [e2e.md](e2e.md) |
-| 事業所向けの取扱説明書（型ごと。名簿・予約の CSV の取り込み・デモ例） | 訪問介護・移動支援 [manual/取扱説明書_訪問介護.md](manual/取扱説明書_訪問介護.md)・訪問看護 [manual/取扱説明書_訪問看護.md](manual/取扱説明書_訪問看護.md)・ベビーシッター [manual/取扱説明書_ベビーシッター.md](manual/取扱説明書_ベビーシッター.md)（Word 版は同じ名前の `.docx`。サンプル CSV は `manual/samples/`） |
-| 操作説明の Web スライド（訪問介護・移動支援。実アプリを iframe で動かす） | `../public/slides/`（公開先 `/slides/`。`?to=名前` で表紙に「〇〇様向け」。アプリは `?space=slides` の別の保存領域。ADR-0112） |
+| 事業所向けの取扱説明書（型ごと。名簿・予約の CSV の取り込み・デモ例） | 訪問介護・移動支援 [manual/取扱説明書_訪問介護.md](manual/取扱説明書_訪問介護.md)・訪問看護 [manual/取扱説明書_訪問看護.md](manual/取扱説明書_訪問看護.md)・ベビーシッター [manual/取扱説明書_ベビーシッター.md](manual/取扱説明書_ベビーシッター.md)（サンプル CSV は `manual/samples/`。訪問看護は Web 版もある） |
+| 取扱説明書の Web 版（訪問看護） | md から `scripts/build-manual.mjs` が作る（枠は `manual/web/`。公開先 `/manual/nursing/`。`?to=名前` で表紙に「〇〇様向け」。ADR-0123） |
 
 ## 画面別の設計（design/）
 
@@ -152,6 +152,7 @@
 | [0107](adr/0107-staff-off-from-google-calendar.md) | 〈スタッフ〉の休みを Google カレンダーの書き出し（zip）から毎日取り込み、カレンダーから入れた欠勤を合わせる |
 | [0108](adr/0108-imports-mirror-source.md) | 予約・名簿・休みのファイルの読み込みは総入れ替え（予約システム・カレンダーを写す）と、読み込みのあとの自動の組み |
 | [0112](adr/0112-storage-space-for-slides.md) | 説明用スライドの iframe は `?space=` の接頭辞で保存領域を分け、普段のデータを壊さない |
+| [0123](adr/0123-web-manual-from-markdown.md) | 操作説明は取扱説明書の md から作る Web 版にし、スライドは消す |
 | [0114](adr/0114-screen-feedback.md) | 画面への意見をボタンで残し（その画面を撮る）、パスワードで閉じた1つのファイルにまとめて送ってもらう |
 | [0119](adr/0119-vacancy-weekly-strip.md) | 空き状況の答えのカードの下に、曜日ごとの空きの帯（色・数字・印の文）を常に出す |
 | [0118](adr/0118-map-dock-and-contact-switches.md) | 右下の浮かせた地図は勝手に開かず開け閉めを覚える・〈利用者さん〉への訪問連絡と変更の連絡の住所を機能の入り切りに |

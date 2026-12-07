@@ -11,3 +11,5 @@ tools/anonymize/out/
 *.ics
 *.ical.zip
 *.ics.zip
+# 取扱説明書の Web 版は docs/manual/*.md から作る生成物（ADR-0123）
+public/manual/
