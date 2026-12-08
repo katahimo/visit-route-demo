@@ -385,7 +385,7 @@ flowchart LR
   - `exportRosterWorkbook(data, kind)`：人のシート1枚（`personSheetNames`）と、読み込まない「書き方」（列ごとの説明・例・空のとき。新しい人で既定値が入る列は「新しい人で空なら …」）「記入例」（架空の2〜3行）。人がいても付く（`excel/exportRosterGuide`）。`exportRosterCsv(data, kind)` は同じ列の CSV（BOM 付きの UTF-8）
   - `importRoster(buf, base, kind, mode, today)`：.xlsx か CSV を中身で見分け、CSV は文字コードを見分けて1枚のブックに写してから同じ読み方。結果の `source` に形と文字コード。列名がほかのソフトの形（`excel/rosterForms` の `ROSTER_FORMS`：顧客台帳・予約システムのスタッフ・顧客・職員台帳。PRD D386・D387・D396・D397・D421）なら形の `toRoster` で名簿の列に写す（形には今日と今の項目 `RosterFormEnv` を渡す。職員台帳の資格は項目「資格」へ）。形で空なら今の値を残す列は `keepBlank`（`rosterRows` の `pick`）、誤りの文は形の `errorMessage` でその形の列名に直す。結果の `otherForm`（形の名前 `label`・読まなかった列 `skippedColumns`。名簿の形・.xlsx は null）。今日は退職日で休止を決めるため
   - `importBookings(buf, base)`（PRD D408）：予約の CSV → 単発の訪問。`bookingForms` の `BOOKING_FORMS` で形を見分けて `Booking` に写し、〈利用者さん〉と名前で突き合わせ、ID `bk-〈形のID〉-〈予約番号〉` の訪問を足す・直す（形が `Booking.visitId` を持てばその ID。このアプリの形 `visitCsv` は訪問ID の列。繰り返しの回は直さない）
-  - `exportVisitsCsv(data, from, to)`・`visitCsvTemplate()`（PRD D423）：予定の CSV（単発の訪問・列名の行だけ。BOM 付きの UTF-8）
+  - `exportVisitsCsv(data, from, to)`・`visitCsvTemplate(today)`（PRD D423・D492）：予定の CSV（単発の訪問。テンプレートは列名の行と記入例の3行。BOM 付きの UTF-8）
   - `rosterSummary`・`rosterWarning`（総入れ替えで今の人の半分を超えて外すときの注意。無ければ null）
 - 名簿の読み込み：
   - 全体のブックもそのシートだけ読む。必須の列は名前（表示名）だけ。無い列は今の値（新しい人は既定値）
