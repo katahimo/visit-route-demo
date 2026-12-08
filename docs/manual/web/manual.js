@@ -2,6 +2,7 @@
 // ・URL の ?to=名前 のときだけ、表紙に「〇〇様向け」を出す（textContent で入れる）
 // ・読んでいる章を左の目次で示す。スマホの目次は項目を押したら閉じる
 // ・［印刷］で印刷の画面を開く
+// ・予約・記録のサンプル CSV を今日から作るのは samples.js
 (() => {
   const to = Array.from((new URLSearchParams(location.search).get('to') ?? '').trim())
     .slice(0, 40)

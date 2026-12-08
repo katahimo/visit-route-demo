@@ -151,7 +151,7 @@ function build({ slug, file }) {
     .replaceAll('{{toc}}', () => tocHtml(toc))
     .replace('{{body}}', () => html);
   writeFileSync(join(outDir, 'index.html'), page);
-  for (const f of ['manual.css', 'manual.js']) copyFileSync(join(webDir, f), join(outRoot, f));
+  for (const f of ['manual.css', 'manual.js', 'samples.js']) copyFileSync(join(webDir, f), join(outRoot, f));
   console.log(`manual: ${slug}（見出し ${toc.length}・図 ${images.size}・サンプル ${samples.size}）`);
 }
 
