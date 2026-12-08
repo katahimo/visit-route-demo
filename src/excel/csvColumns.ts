@@ -59,6 +59,17 @@ export const cellOf =
     return i === undefined ? '' : (r[i] ?? '').trim();
   };
 
+/** 値が無い印（「-」「－」「ー」だけ。ほかのソフトが空の欄に入れる） */
+const NO_VALUE = /^[-－ー―‐−]+$/;
+
+/** 名簿の CSV の値を列名で引く（cellOf と同じ。値が無い印「-」だけのセルは空とみなす） */
+export const rosterCellOf =
+  (at: Map<string, number>, r: readonly string[]) =>
+  (h: string): string => {
+    const v = cellOf(at, r)(h);
+    return NO_VALUE.test(v) ? '' : v;
+  };
+
 /** 読まなかった列の名前（ファイルの表記のまま。読む列の最初の位置だけ読んだとみなす。列名が空でも値がある列は「（列名なし・N列目）」） */
 export function skippedColumns(
   header: readonly string[],

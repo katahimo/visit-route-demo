@@ -6,7 +6,6 @@ import { normalizeEmail } from '../lib/mailto';
 import { normalizePostalCode } from '../lib/postalCode';
 import { normalizeKana } from '../lib/search';
 import {
-  cellOf,
   clip,
   colKey,
   columnMessage,
@@ -14,6 +13,7 @@ import {
   distinctNames,
   isBlankRow,
   type RosterTable,
+  rosterCellOf,
   skippedColumns,
 } from './csvColumns';
 import {
@@ -202,7 +202,7 @@ function namesOf(at: At, body: readonly (readonly string[])[], l: Layout): strin
   return distinctNames(
     body.map((r) => {
       if (isBlankRow(r)) return { name: '', id: '' };
-      const v = cellOf(at, r);
+      const v = rosterCellOf(at, r);
       return { name: nameOf(v, l.name), id: l.id === null ? '' : v(l.id) };
     }),
     MAX.name,
@@ -260,7 +260,7 @@ export function genericClientToRoster(table: readonly (readonly string[])[]): Ro
       out.push(blankRow(8));
       return;
     }
-    const v = cellOf(at, r);
+    const v = rosterCellOf(at, r);
     const split = splitPostal(addressOf(v, l));
     const postalText = postalCol === null ? '' : v(postalCol);
     const postal = postalText !== '' ? (normalizePostalCode(postalText) ?? postalText) : split.postal;
@@ -333,7 +333,7 @@ export function genericStaffToRoster(
       out.push(blankRow(head.length));
       return;
     }
-    const v = cellOf(at, r);
+    const v = rosterCellOf(at, r);
     const email = normalizeEmail(emailCol === null ? '' : v(emailCol));
     if (email === null) badEmails++;
     const { lat, lng } = latLngOf(at, v);

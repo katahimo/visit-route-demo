@@ -8,6 +8,12 @@ export type ReleaseNote = { id: string; items: readonly string[] };
 /** 更新の一覧（新しい順。先頭が今の版） */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: '2026-12-08',
+    items: [
+      '訪問看護の記録のソフトの職員一覧・利用者一覧の CSV を名簿として読めます。職員の住所・メールと、資格の欄（「その他」を含む）に文字か数字が入っていればその資格を読みます。利用者一覧は住所・電話を読みます（「-」だけの欄は空とみなします）',
+    ],
+  },
+  {
     id: '2026-11-21',
     items: [
       'いただいたご意見をもとに直しました・足しました',

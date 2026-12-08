@@ -4,7 +4,6 @@
 import type { Item } from '../contracts/rules';
 import { normalizeEmail } from '../lib/mailto';
 import {
-  cellOf,
   clip,
   colKey,
   columnMessage,
@@ -13,6 +12,7 @@ import {
   hasColumns,
   isBlankRow,
   type RosterTable,
+  rosterCellOf,
   skippedColumns,
 } from './csvColumns';
 import { STAFF_COLS, STAFF_EMAIL_COL, STAFF_LAST_DAY_COL, traitCols } from './layout';
@@ -133,7 +133,7 @@ export function staffLedgerToRoster(
   const ext = withLedgerOptions(header, body, items);
   const quals = qualificationCols(header, ext.items);
   const names = distinctNames(
-    body.map((r) => ({ name: cellOf(at, r)(STAFF_LEDGER.name), id: cellOf(at, r)(STAFF_LEDGER.no) })),
+    body.map((r) => ({ name: rosterCellOf(at, r)(STAFF_LEDGER.name), id: rosterCellOf(at, r)(STAFF_LEDGER.no) })),
     MAX.name,
   );
   const fixed = [STAFF_COLS.name, STAFF_EMAIL_COL, STAFF_COLS.address, STAFF_COLS.active, STAFF_LAST_DAY_COL];
@@ -142,7 +142,7 @@ export function staffLedgerToRoster(
   let badEmails = 0;
   let unnamed = 0;
   body.forEach((r, i) => {
-    const v = cellOf(at, r);
+    const v = rosterCellOf(at, r);
     if (v(STAFF_LEDGER.name) === '') {
       if (!isBlankRow(r)) unnamed++;
       blank();
