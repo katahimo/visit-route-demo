@@ -173,6 +173,7 @@ flowchart LR
   - `reset(features)`：features の既定は今の入り切り（今のデータが無ければ、印があれば答えのひな形、無ければ `{}`）。印 `vrdemo:booking:last` があれば `createFirstRunData({ start: 'demo', booking: 印 }, 今日, features)`、無い・印 `all` なら `createInitialData(今日, features)`
   - `exportJson`・`importJson`（版1は `OUTDATED_MESSAGE` で断る）・`migrate(raw)`（既定値で読み必ず `repair`。§5「版と移行」）・`isOutdated(raw)`・`repair`
   - `backup()`：例外の画面の控え。待っている保存を先に書き、画面の最新のデータ（`rememberCurrent`。`load`・`save`・`reset` でも覚える）か保存してある文字と、退避した壊れた文字を別のファイルとして返し、保存の失敗の文言を添える
+- 〈スタッフ〉のメモ `note`（PRD D491。ADR-0124）：任意・500字。空・無いは省く。Excel は「アイコン」の次の列「メモ」
 - 〈スタッフ〉のアイコン `icon`（PRD D299）：zod は形だけ（前後の空白なし・32コード単位まで。無ければ ''。合わなければ読み込みを止める）。2文字までは入れる所（画面・Excel）で見る（`Intl.Segmenter` の無い環境でも読めるように）。repair は触らない。画像は持たない
 - repair（いない物を指す参照を除き、ID の重複は最初の1件）：
   - 相性・上書き・振り直しの情報（`reassigns`）の `base*`（`absenceIds` は残す）・伝えた内容（`snapshots`。日付とキーがそろわない・いない訪問は外す）
@@ -396,7 +397,7 @@ flowchart LR
 - 依存するもの：ExcelJS（動的 import）、contracts、store（`migrate`）、matching、lib/clientStage・lib/csv（文字コードの見分け・CSV の読み書き）
 - 配置：`src/excel/`
   - 名簿：`importRoster.ts`・`rosterCsv.ts`・形の一覧 `rosterForms.ts`（顧客台帳 `ledgerCsv.ts`・予約システム `reserveCsv.ts`・職員台帳 `staffLedgerCsv.ts`・列名から読む `genericCsv.ts`）
-  - `genericCsv.ts`：名前が空の行は飛ばし、読まなかった列に「〈名前の列〉（空の行 N件）」。住所の先頭の郵便番号は外す。〈スタッフ〉は名簿にしか無い列（移動手段・勤務する曜日・勤務開始・勤務終了・利用中・アイコン・特性）が1つも無ければこの形
+  - `genericCsv.ts`：〈利用者さん〉は読まない列を「列名：値」でメモに残し、居宅介護支援事業所・担当ケアマネ・居宅電話番号を紹介元に写す（ADR-0124）。名前が空の行は飛ばし、読まなかった列に「〈名前の列〉（空の行 N件）」。住所の先頭の郵便番号は外す。〈スタッフ〉は名簿にしか無い列（移動手段・勤務する曜日・勤務開始・勤務終了・利用中・アイコン・特性）が1つも無ければこの形
   - 予約・予定の CSV：`importBookings.ts`（形の一覧 `bookingForms.ts`・予約システム `reserveBookings.ts`・このアプリの予定 `visitCsv.ts`）。形の共通の部品は `csvColumns.ts`、読み取りの部品は `importBook.ts`
 - 完了の条件：
   - [ ] 書き出し → 読み込みで同じ（ID・並びも。テスト）。ID の空の行は追加、消した行は消える

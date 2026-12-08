@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { ImportError, RosterImportResult } from '../contracts/data';
 import { legacyEncoder } from '../lib/csv.testkit';
 import { base } from './excel.testkit';
-import { importRoster } from './index';
+import { exportRosterWorkbook, importRoster } from './index';
 
 const TODAY = '2026-12-08';
 /** 書き出しのまま（「-」の先頭に ' を付けない。値にカンマ・引用符は無い） */
@@ -36,6 +36,9 @@ describe('職員一覧', () => {
     staffRow({
       所属: '架空訪問看護',
       社員番号: '1',
+      職員カナ: 'カクウ イチコ',
+      職員電話番号: '000-0000-0001',
+      雇用形態: '常勤',
       職員名: '架空 一子',
       都道府県: '架空県',
       市区町村: '架空市',
@@ -54,12 +57,13 @@ describe('職員一覧', () => {
   it('住所・メールと、資格の欄（その他を含む）に文字か数字のある資格を読む。「-」だけは持たない', async () => {
     const r = rok(await importRoster(sjis(table), base(), 'staff', 'merge', TODAY));
     expect(r.otherForm?.label).toBe('職員台帳');
-    expect(r.otherForm?.skippedColumns).not.toContain('その他');
+    expect(r.otherForm?.skippedColumns).toEqual([]);
     const qual = r.data.items.find((it) => it.name === '資格');
     const of = (name: string) => r.data.staff.find((s) => s.name === name);
     expect(of('架空 一子')).toMatchObject({
       email: 'ichiko@example.com',
       home: { address: '架空県架空市架空町1-2-3サンプル荘101' },
+      note: '所属：架空訪問看護\n社員番号：1\n職員カナ：カクウ イチコ\n職員電話番号：000-0000-0001\n雇用形態：常勤\nその他：見本の資格',
     });
     expect(qual && of('架空 一子')?.traits[qual.id]).toEqual(['看護師', '理学療法士', '介護支援専門員', 'その他']);
     expect(qual && of('見本 次郎')?.traits[qual.id]).toEqual(['准看護師']);
@@ -76,26 +80,43 @@ describe('利用者一覧', () => {
       生年月日: '昭和20年1月1日',
       住所: '架空県架空市1-1-1',
       電話番号: '000-0000-0000',
+      介護度: '要介護１',
+      居宅介護支援事業所: '架空ケアプランセンター',
+      担当ケアマネ: '見本　ケア',
+      居宅電話番号: '000-0000-0002',
       主治医名: '見本　医師',
     }),
     clientRow({ 利用者名: '見本　花子', 利用者カナ: 'ミホン　ハナコ', 住所: '架空県架空市2-2-2' }),
   ];
 
-  it('顧客台帳と取り違えず、住所1列・電話を読んで利用中にする。「-」は空。保険・医療機関などは読まない', async () => {
+  it('顧客台帳と取り違えず、住所1列・電話を読んで利用中にする。ケアマネは紹介元、ほかの列はメモに残す。「-」は空', async () => {
     const r = rok(await importRoster(sjis(table), base(), 'client', 'merge', TODAY));
     expect(r.otherForm?.label).toBe('列名から読んだ名簿');
-    expect(r.otherForm?.skippedColumns).toEqual(expect.arrayContaining(['生年月日', '被保険者番号', '主治医名']));
+    expect(r.otherForm?.skippedColumns).toEqual([]);
     const taro = r.data.clients.find((c) => c.displayName === '架空　太郎');
     expect(taro).toMatchObject({
       kana: 'かくうたろう',
       place: { address: '架空県架空市1-1-1' },
-      note: '電話 000-0000-0000',
+      note: '電話 000-0000-0000\n生年月日：昭和20年1月1日\n介護度：要介護１\n主治医名：見本　医師',
       stage: 'active',
+      referrer: { name: '架空ケアプランセンター', person: '見本　ケア', contact: '000-0000-0002' },
     });
     expect(r.data.clients.find((c) => c.displayName === '見本　花子')).toMatchObject({
       place: { address: '架空県架空市2-2-2' },
       note: '',
       stage: 'active',
     });
+  });
+});
+
+describe('〈スタッフ〉のメモ（PRD D491）', () => {
+  it('名簿のブックに書き出して読み直しても残る', async () => {
+    const data = base();
+    const first = data.staff[0];
+    if (!first) throw new Error('スタッフがいない');
+    data.staff = data.staff.map((s, i) => (i === 0 ? { ...s, note: '所属：架空\n雇用形態：常勤' } : s));
+    const book = await (await exportRosterWorkbook(data, 'staff')).arrayBuffer();
+    const r = rok(await importRoster(book, base(), 'staff', 'merge', TODAY));
+    expect(r.data.staff.find((s) => s.id === first.id)?.note).toBe('所属：架空\n雇用形態：常勤');
   });
 });

@@ -15,6 +15,7 @@ import {
   STAFF_EMAIL_COL,
   STAFF_ICON_COL,
   STAFF_LAST_DAY_COL,
+  STAFF_NOTE_COL,
   traitCols,
 } from './layout';
 import { place2Cells } from './place2Cols';
@@ -57,7 +58,7 @@ function personItemCols(base: number, own: Item[], other: Item[]) {
 export function staffTable(data: DemoData, name: string): TableSpec {
   const staffItems = data.items.filter((i) => i.target === 'staff');
   const clientItems = data.items.filter((i) => i.target === 'client');
-  const staffBase = [...Object.values(STAFF_COLS), STAFF_LAST_DAY_COL, STAFF_EMAIL_COL, STAFF_ICON_COL];
+  const staffBase = [...Object.values(STAFF_COLS), STAFF_LAST_DAY_COL, STAFF_EMAIL_COL, STAFF_ICON_COL, STAFF_NOTE_COL];
   const sp = personItemCols(staffBase.length, staffItems, clientItems);
   return {
     name,
@@ -78,6 +79,8 @@ export function staffTable(data: DemoData, name: string): TableSpec {
       s.email,
       // アイコン（ADR-0050）
       s.icon,
+      // メモ（PRD D491）
+      s.note ?? '',
       ...sp.cells(s),
     ]),
     // 文字列の書式：ID・曜日・勤務の開始と終了・最終勤務日・アイコン（数字や日付に化けないように。ADR-0050）。メールアドレスは付けない（前から）
